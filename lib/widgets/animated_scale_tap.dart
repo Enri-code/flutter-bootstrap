@@ -37,7 +37,7 @@ class _AnimatedScaleTapState extends State<AnimatedScaleTap>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(vsync: this, duration: widget.duration ?? const Duration(milliseconds: 150));
 
     _scaleAnimation = Tween<double>(begin: 1, end: widget.scaleValue).animate(
       CurvedAnimation(
