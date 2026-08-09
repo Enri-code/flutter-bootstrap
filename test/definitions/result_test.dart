@@ -204,6 +204,82 @@ void main() {
       });
     });
 
+    group('runCatching', () {
+      test('returns data result when callback succeeds', () async {
+        final result = await Result.runCatching<Exception, int>(
+          () => 42,
+          (error, stackTrace) => Exception(error.toString()),
+        );
+
+        expect(result.isData, isTrue);
+        expect(result.data, equals(42));
+      });
+
+      test('catches any thrown object via onError', () async {
+        final thrown = StateError('boom');
+        final result = await Result.runCatching<String, int>(
+          () => throw thrown,
+          (error, stackTrace) => error.toString(),
+        );
+
+        expect(result.isError, isTrue);
+        expect(result.error, equals('Bad state: boom'));
+      });
+
+      test('catches non-typed errors unlike tryCatch', () async {
+        final thrown = ArgumentError('nope');
+        final result = await Result.runCatching<Exception, int>(
+          () => throw thrown,
+          (error, stackTrace) => Exception(error.toString()),
+        );
+
+        expect(result.isError, isTrue);
+        expect(result.error.toString(), contains('nope'));
+      });
+
+      test('passes stack trace to onError', () async {
+        final thrown = Exception('trace me');
+        StackTrace? captured;
+        await Result.runCatching<Exception, int>(
+          () => throw thrown,
+          (error, stackTrace) {
+            captured = stackTrace;
+            return Exception(error.toString());
+          },
+        );
+
+        expect(captured, isNotNull);
+        expect(captured.toString(), isNotEmpty);
+      });
+
+      test('works with async callbacks', () async {
+        final result = await Result.runCatching<Exception, String>(
+          () async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return 'Success';
+          },
+          (error, stackTrace) => Exception(error.toString()),
+        );
+
+        expect(result.isData, isTrue);
+        expect(result.data, equals('Success'));
+      });
+
+      test('catches async errors', () async {
+        final exception = Exception('Async error');
+        final result = await Result.runCatching<Exception, String>(
+          () async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            throw exception;
+          },
+          (error, stackTrace) => exception,
+        );
+
+        expect(result.isError, isTrue);
+        expect(result.error, equals(exception));
+      });
+    });
+
     group('type safety', () {
       test('maintains type information for data', () {
         const result = Result<String, int>.data(42);

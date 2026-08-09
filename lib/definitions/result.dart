@@ -35,6 +35,25 @@ sealed class Result<Error, Data> {
     }
   }
 
+  /// Executes [callback] and wraps the result in a [Result].
+  ///
+  /// Unlike [tryCatch], this catches ANY thrown object — not just errors
+  /// matching [TError] — and normalizes it through [onError]. Use for
+  /// operations that can throw arbitrary exceptions (e.g. local store/DAO
+  /// errors) alongside typed ones.
+  static FutureOr<Result<TError, TData>> runCatching<
+      TError extends Object,
+      TData>(
+    FutureOr<TData> Function() callback,
+    TError Function(Object error, StackTrace? stackTrace) onError,
+  ) async {
+    try {
+      return _Data<TError, TData>(await callback());
+    } catch (e, s) {
+      return _Error<TError, TData>(onError(e, s));
+    }
+  }
+
   bool get isData => this is _Data<Error, Data>;
   bool get isError => this is _Error<Error, Data>;
 
