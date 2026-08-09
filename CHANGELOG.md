@@ -2,6 +2,13 @@
 
 All notable changes to the Bootstrap package will be documented in this file.
 
+## 0.5.11
+
+### Added
+- `Result.runCatching` — catch-all companion to `Result.tryCatch` that catches
+  ANY thrown object (not just `TError`) and normalizes it via an `onError`
+  converter.
+
 ## 0.0.2
 
 ### Added
